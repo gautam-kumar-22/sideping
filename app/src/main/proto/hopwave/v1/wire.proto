@@ -1,0 +1,205 @@
+// Hopwave wire protocol v1. See docs/PROTOCOL.md.
+// Every field arriving from a peer is untrusted and validated after parsing.
+syntax = "proto3";
+
+package hopwave.v1;
+
+option java_package = "app.hopwave.core.protocol.proto";
+option java_multiple_files = true;
+
+message Frame {
+  uint32 version = 1;
+  oneof body {
+    Hello hello = 2;
+    Auth auth = 3;
+    Envelope envelope = 4;
+  }
+}
+
+// Sent in plaintext by both peers right after the transport connects.
+// Carries a libsignal prekey bundle plus a fresh nonce.
+message Hello {
+  bytes nonce = 1;
+  uint32 registration_id = 2;
+  bytes identity_key = 3;
+  uint32 signed_prekey_id = 4;
+  bytes signed_prekey = 5;
+  bytes signed_prekey_signature = 6;
+  uint32 kyber_prekey_id = 7;
+  bytes kyber_prekey = 8;
+  bytes kyber_prekey_signature = 9;
+}
+
+// libsignal ciphertext whose plaintext is an AuthPayload.
+message Auth {
+  uint32 ciphertext_type = 1;
+  bytes ciphertext = 2;
+}
+
+// Plaintext of Auth.ciphertext. Never sent unencrypted.
+message AuthPayload {
+  bytes transcript_hash = 1;
+  string username = 2;
+}
+
+// Application data after authentication: libsignal ciphertext (SignalMessage) whose
+// plaintext is an AppMessage. Rejected unless the peer has completed the handshake.
+message Envelope {
+  uint32 ciphertext_type = 1;
+  bytes ciphertext = 2;
+}
+
+// Plaintext of Envelope.ciphertext. Never sent unencrypted.
+message AppMessage {
+  oneof body {
+    TextMessage text = 1;
+    Receipt receipt = 2;
+    // Hop-by-hop only (between directly connected peers):
+    PeerInfo peer_info = 3;
+    RelayPacket relay = 4;
+    // Direct-only (never relayed):
+    ProfilePhoto profile_photo = 5;
+    AttachmentChunk attachment_chunk = 6;
+    // Group messaging by pairwise fan-out (docs/PROTOCOL.md §7, groups): each copy is
+    // encrypted in the sender's 1:1 session with one member, direct or relayed.
+    GroupMessage group = 7;
+    // Emergency alert to contacts (direct or relayed, end-to-end encrypted per contact).
+    SosAlert sos = 8;
+    // Direct-only: this sender's presence secret, so contacts can recognise its
+    // rotating presence tag before connecting (docs/PROTOCOL.md, presence).
+    PresenceKey presence = 9;
+    // Direct-only: the sender tapped Disconnect. Neither phone reconnects
+    // automatically until someone taps Connect and the other accepts.
+    Goodbye goodbye = 10;
+    // Direct-only: the sender's status, sent after connecting and when it changes.
+    PeerStatus status = 11;
+    // Contacts-only, end-to-end encrypted, direct (first and last update may be relayed):
+    // a live location the sender chose to share. `stopped = true` ends the share.
+    LocationShare location = 12;
+  }
+}
+
+message PeerStatus {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    AVAILABLE = 1;
+    BUSY = 2;
+    INVISIBLE = 3; // Show this phone as offline, even while connected.
+  }
+  Kind kind = 1;
+}
+
+message LocationShare {
+  string share_id = 1;   // UUID
+  int64 sent_at = 2;     // sender clock, ms
+  double latitude = 3;
+  double longitude = 4;
+  float accuracy_m = 5;
+  int64 expires_at = 6;  // sender clock, ms; at most 8 h after the share started
+  bool stopped = 7;
+  bool has_fix = 8;      // false: share active but no location fix yet
+}
+
+message Goodbye {}
+
+// 32 random bytes. Replaced (and re-sent) whenever the sender blocks someone.
+message PresenceKey {
+  bytes secret = 1;
+}
+
+// The current state of an SOS alert. Resending with `cancelled = true` means "I'm safe".
+message SosAlert {
+  string alert_id = 1;   // UUID
+  int64 sent_at = 2;
+  string note = 3;       // optional, <= 200 chars
+  bool has_location = 4;
+  double latitude = 5;
+  double longitude = 6;
+  float accuracy_m = 7;
+  bool cancelled = 8;
+}
+
+message GroupMessage {
+  string group_id = 1;  // UUID chosen by the creator
+  oneof body {
+    GroupText text = 2;
+    GroupUpdate update = 3;
+    GroupLeave leave = 4;
+  }
+}
+
+message GroupText {
+  string message_id = 1;
+  int64 sent_at = 2;
+  string body = 3;
+}
+
+// Full group state. Only accepted from the group's admin (its creator) and only if
+// `version` is higher than what the receiver has.
+message GroupUpdate {
+  uint64 version = 1;
+  string name = 2;
+  string admin = 3;               // admin's fingerprint
+  repeated GroupMember members = 4; // includes the admin
+}
+
+message GroupMember {
+  string fingerprint = 1;
+  string username = 2;
+}
+
+// A member asks the admin to be removed.
+message GroupLeave {}
+
+// The sender's profile picture: a re-encoded JPEG of at most 24 KiB and 512x512.
+// Empty `jpeg` means "no photo". Sent only to authenticated peers.
+message ProfilePhoto {
+  bytes jpeg = 1;
+}
+
+// One piece of a photo message. A photo is at most 400 KiB, split into <= 24 KiB pieces.
+message AttachmentChunk {
+  string message_id = 1;     // UUID; also the message's dedup key
+  uint32 index = 2;
+  uint32 count = 3;
+  uint32 total_size = 4;
+  string content_type = 5;   // "image/jpeg" only
+  bytes sha256 = 6;          // hash of the whole file; identical in every chunk
+  int64 sent_at = 7;
+  bytes data = 8;
+}
+
+message TextMessage {
+  // Random UUID chosen by the sender; the deduplication key.
+  string message_id = 1;
+  // Sender's clock, informational only (receivers order by arrival).
+  int64 sent_at = 2;
+  string body = 3;
+}
+
+message Receipt {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    DELIVERED = 1;
+    READ = 2;
+  }
+  Kind kind = 1;
+  repeated string message_ids = 2;
+}
+
+// Sent to each directly connected peer after authentication and whenever it changes.
+message PeerInfo {
+  bool relay_enabled = 1;
+}
+
+// Store-and-forward unit (docs/PROTOCOL.md §8). Relays can read these outer fields but
+// not `ciphertext`, which is a libsignal SignalMessage from the original sender to the
+// destination, whose plaintext is an AppMessage (text or receipt).
+message RelayPacket {
+  bytes packet_id = 1;         // 16 random bytes; dedup key across all relays
+  bytes destination = 2;       // 16-byte routing id of the recipient
+  int64 expires_at = 3;        // sender clock, ms; relays clamp to their own maximum
+  uint32 hop_count = 4;        // relays traversed so far
+  uint32 hop_limit = 5;
+  bytes ciphertext = 6;
+}
