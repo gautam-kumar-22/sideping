@@ -19,7 +19,7 @@ handshake, and show matching safety numbers.
 | # | Do | Expect |
 |---|---|---|
 | 1 | Complete onboarding on both (names e.g. `alice`, `bob`) | Relay off; fingerprint shown in Settings |
-| 2 | Phone A: Nearby tab → *Allow and look for phones*; grant Nearby devices and Location (Approximate is fine) | "Looking for nearby Hopwave phones…"; chip "Looking for phones: on" |
+| 2 | Phone A: Nearby tab → *Allow and look for phones*; grant Nearby devices and Location (Approximate is fine) | "Looking for nearby SidePing phones…"; chip "Looking for phones: on" |
 | 3 | Phone B: same, with *Visible to others* on | B shows "Others see this phone as device XXXX" |
 | 4 | Phone A | Lists "Device XXXX" matching B's code — **no name yet** |
 | 5 | A: tap *Connect* | A: "Connecting…"; B: "Wants to connect with you" |
@@ -65,7 +65,7 @@ contacts. Turn **Relay messages for others** on in Settings on **B** only.
 | # | Do | Expect |
 |---|---|---|
 | 29 | Fresh install: onboarding → Nearby | *Visible to others* is **on** by default |
-| 30 | Nearby: turn on *Stay reachable when closed* (allow notifications if asked) | Persistent "Hopwave is reachable" notification with **Stop** |
+| 30 | Nearby: turn on *Stay reachable when closed* (allow notifications if asked) | Persistent "SidePing is reachable" notification with **Stop** |
 | 31 | Press Home on A; B looks for phones | B still finds A (may take up to ~2 min: A scans in 30 s bursts every 2 min but advertises continuously) |
 | 32 | B messages A while A's app is closed | A gets a message notification; lock screen shows only "New message"; tapping opens the chat |
 | 33 | Notification **Stop** | Notification disappears; setting turns off; A stops being found once closed |
@@ -83,7 +83,7 @@ contacts. Turn **Relay messages for others** on in Settings on **B** only.
 | 40 | A changes / removes the photo while connected | B updates / falls back to the letter |
 | 41 | In a chat, tap the image icon, pick a photo | Photo bubble; "Delivered" after a moment; B sees it; tap opens full screen |
 | 42 | Send a photo while apart, then reconnect | Shows "Waiting to send", then delivers once connected (not via relays) |
-| 43 | Send a photo taken with location on | (Optional, adb) the received file has no GPS data: Hopwave re-encodes before sending |
+| 43 | Send a photo taken with location on | (Optional, adb) the received file has no GPS data: SidePing re-encodes before sending |
 
 ## Stage 6b — groups (three phones: A, B, C)
 
@@ -100,7 +100,7 @@ contacts. Turn **Relay messages for others** on in Settings on **B** only.
 
 | # | Do | Expect |
 |---|---|---|
-| 50 | A: home → **SOS** | Red notice: reaches Hopwave contacts only, not emergency services |
+| 50 | A: home → **SOS** | Red notice: reaches SidePing contacts only, not emergency services |
 | 51 | *Send SOS…* → keep all contacts, add a note, turn *Include my location* on, *Send SOS* | "Getting your location…", then "SOS sent"; card shows "Delivered to N of M" rising |
 | 52 | On B (app closed or open) | High-priority "SOS from alice" notification; lock screen shows only "SOS alert from a contact"; home banner; SOS screen shows note, coordinates and *Open in map app* |
 | 53 | Indoors with no GPS fix | After ~15 s: "SOS sent without location" |
@@ -115,15 +115,15 @@ Install the new build on both phones. A and B must have connected once
 
 | # | Action | Expected |
 |---|--------|----------|
-| 57 | Open Hopwave on both phones | Both start looking for phones without tapping anything. The new **Available** tab lists *Your contacts* and *Other phones nearby* |
-| 58 | A and B connect once by hand, then both swipe Hopwave away and open it again | Within about 30 s they reconnect on their own, with no Accept prompt. Available shows the other as "Online · connected" with a green dot |
+| 57 | Open SidePing on both phones | Both start looking for phones without tapping anything. The new **Available** tab lists *Your contacts* and *Other phones nearby* |
+| 58 | A and B connect once by hand, then both swipe SidePing away and open it again | Within about 30 s they reconnect on their own, with no Accept prompt. Available shows the other as "Online · connected" with a green dot |
 | 59 | Walk B out of range (or turn B's Bluetooth and Wi-Fi off for 20 s, then on) | A shows "Connection lost · reconnecting…", then "Online · connected" again once B is back. If B stays away, A eventually shows "Not nearby · last seen N min ago" |
 | 60 | On A, tap **Disconnect** on B, and wait a few minutes (also try closing and reopening both apps) | Neither phone reconnects or asks by itself. Both show "Disconnected · tap Connect to ask them" |
 | 60b | On B, tap **Connect** on A | A gets an Accept/Decline prompt (a notification if A is closed). Accept and they connect. Then step 59 (going out of range) reconnects automatically again |
 | 61 | Turn off *Reconnect to contacts automatically* on A | B still shows as "Online nearby" on A, but A doesn't connect until you tap Connect |
 | 62 | A third phone C (never met A) looks for phones near A | C appears under *Other phones nearby* on A as "Device XXXX · Online now", never by name |
-| 63 | A has Hopwave closed (Stay reachable on, notifications allowed); C taps Connect on A | A gets a "A nearby phone wants to connect" notification with Accept/Decline. Accept on the lock screen asks to unlock first. The request also expires after 60 s |
-| 64 | Restart phone A (Stay reachable on), and don't open Hopwave | The "Hopwave is reachable" notification returns after boot, and B reconnects to A |
+| 63 | A has SidePing closed (Stay reachable on, notifications allowed); C taps Connect on A | A gets a "A nearby phone wants to connect" notification with Accept/Decline. Accept on the lock screen asks to unlock first. The request also expires after 60 s |
+| 64 | Restart phone A (Stay reachable on), and don't open SidePing | The "SidePing is reachable" notification returns after boot, and B reconnects to A |
 | 65 | On A, block B | B no longer shows A as online nearby, and doesn't auto-connect to A |
 
 ## Stage 6e — new layout, status, map
@@ -149,7 +149,7 @@ Install the new build on both phones. A and B must have connected once
 | 77 | A shares location with B while B's app is closed | B gets one "A is sharing their location with you" notification (no coordinates). Tapping it opens the Location tab. A stopping removes it |
 | 78 | Location tab on both, outdoors | Radar with you in the middle and the other as a green dot; the distance and direction in the list match reality roughly; turning the phone turns the radar |
 | 79 | Airplane mode with Bluetooth and Wi-Fi back on | Location tab still works fully (GPS only) |
-| 80 | Android 12+: change wallpaper | Hopwave's colours follow it; online/busy/SOS colours stay green/orange/red |
+| 80 | Android 12+: change wallpaper | SidePing's colours follow it; online/busy/SOS colours stay green/orange/red |
 | 81 | Fresh install | One page with a username field, the relay switch (off) and Get started. Tapping it opens the Available tab; your fingerprint is under Settings |
 
 ## Report back
@@ -169,6 +169,6 @@ Logs never contain message content or keys; they may contain Nearby status codes
 * Max 4 connections and 3 pending requests per phone.
 * Relay only reaches contacts you have met before; relayed copies expire after ≤ 3 days.
 * A relay delivers only when phones meet; delivery can take hours or never happen.
-* After a reboot, some phones (and Android's own rules on a few versions) may not allow Hopwave to restart in the background until you open it once.
+* After a reboot, some phones (and Android's own rules on a few versions) may not allow SidePing to restart in the background until you open it once.
 * "Online" only means detected nearby right now. Contacts further away can't be seen as online.
 * Not tested here: phones without Play services (unsupported), emulators (no radios).

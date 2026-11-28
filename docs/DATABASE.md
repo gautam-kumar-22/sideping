@@ -1,6 +1,6 @@
-# Hopwave — Local Database
+# SidePing — Local Database
 
-Room over SQLite, one database per device: `hopwave.db` in app-private
+Room over SQLite, one database per device: `sideping.db` in app-private
 storage. Schemas are exported to `app/schemas/` and committed; every schema
 change requires a version bump, a migration in `core/database/Migrations.kt`,
 and a migration test.

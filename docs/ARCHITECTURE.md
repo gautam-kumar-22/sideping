@@ -1,6 +1,6 @@
-# Hopwave — Architecture (Phase 0/1 baseline)
+# SidePing — Architecture (Phase 0/1 baseline)
 
-Source of truth for product requirements: the Hopwave Master Specification
+Source of truth for product requirements: the SidePing Master Specification
 (save it as `docs/PRD.md`). This document records how the code is organised
 today and which decisions are still open.
 
@@ -29,8 +29,8 @@ can be lifted into its own module without changes once transport and security
 work starts (planned for Stage 2).
 
 ```
-app/src/main/java/app/hopwave/
-  HopwaveApp.kt            Hilt application
+app/src/main/java/app/sideping/
+  SidePingApp.kt            Hilt application
   MainActivity.kt           Single activity, hosts Compose navigation
   navigation/               Nav graph and routes
   core/

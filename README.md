@@ -1,13 +1,13 @@
-# Hopwave
+# SidePing
 
 Offline, end-to-end encrypted messaging for Android. Chat, share photos and
 location, and send SOS alerts phone to phone over Bluetooth and Wi-Fi. There is
 no internet, no account and no server. See `docs/` for the architecture,
 threat model and security design.
 
-- **Privacy policy:** <https://gautam-kumar-22.github.io/hopwave/privacy>
+- **Privacy policy:** <https://gautam-kumar-22.github.io/sideping/privacy>
   (source: `docs/privacy.md`)
-- **Report a problem:** <https://github.com/gautam-kumar-22/hopwave/issues>
+- **Report a problem:** <https://github.com/gautam-kumar-22/sideping/issues>
 - **SOS isn't a replacement for emergency services.** Delivery isn't
   guaranteed, and range depends on the phones and their surroundings.
 
@@ -19,7 +19,7 @@ and, for contacts met before, store-and-forward through opted-in relay phones
 (`docs/PROTOCOL.md`, not yet specialist-reviewed).
 Two-phone test steps: `docs/DEVICE_TESTING.md`. Signed release and Google Play: `docs/RELEASE.md`.
 
-**Licence:** Hopwave is licensed under the GNU Affero General Public License
+**Licence:** SidePing is licensed under the GNU Affero General Public License
 v3.0 (see `LICENSE`), partly because it links libsignal, which is AGPL-3.0
 (see `docs/decisions/ADR-001-secure-messaging-library.md`).
 
@@ -38,7 +38,7 @@ which Gradle downloads automatically on first run (libsignal targets Java 21).
 ## Layout
 
 ```
-app/src/main/java/app/hopwave/
+app/src/main/java/app/sideping/
   core/{common,contacts,database,groups,identity,location,media,messaging,networking,power,profile,protocol,relay,security,signal,settings,sos,transport}
   feature/{onboarding,home,nearby,chat,groups,sos,verify,network,blocked,settings}
   service/   Stay-reachable foreground service, notifications
@@ -50,7 +50,7 @@ app/src/main/proto/   wire format (protobuf-lite)
 
 ## License
 
-Copyright (C) 2026 Hopwave contributors
+Copyright (C) 2026 SidePing contributors
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU Affero General Public License as published by the Free

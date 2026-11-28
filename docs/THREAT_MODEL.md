@@ -1,4 +1,4 @@
-# Hopwave — Threat Model (v0.1, Phase 0)
+# SidePing — Threat Model (v0.1, Phase 0)
 
 Status: initial draft for review. Must be revisited when the transport and the
 secure-messaging library are chosen, and before any public release.

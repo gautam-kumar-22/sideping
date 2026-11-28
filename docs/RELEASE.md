@@ -1,6 +1,6 @@
-# Releasing Hopwave on Google Play
+# Releasing SidePing on Google Play
 
-App ID: `app.hopwave`. It can't change after the first upload.
+App ID: `app.sideping`. It can't change after the first upload.
 
 ## 1. Create your upload key (once)
 
@@ -9,11 +9,11 @@ them.
 
 ```
 mkdir -p ~/keys
-keytool -genkeypair -v -keystore ~/keys/hopwave-upload.jks -alias upload \
+keytool -genkeypair -v -keystore ~/keys/sideping-upload.jks -alias upload \
   -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-Back up `hopwave-upload.jks` and its password somewhere safe, such as a
+Back up `sideping-upload.jks` and its password somewhere safe, such as a
 password manager plus an offline copy.
 
 - With Play App Signing, Google keeps the key that actually signs the app for
@@ -67,7 +67,7 @@ Each new upload needs a higher `versionCode` in `app/build.gradle.kts`.
 **Store listing**
 
 3. **Create the app.**
-   - Name: Hopwave.
+   - Name: SidePing.
    - Category: Communication.
    - Free.
    - Accept Play App Signing when asked.
@@ -84,7 +84,7 @@ Each new upload needs a higher `versionCode` in `app/build.gradle.kts`.
 **Declarations**
 
 6. **Data safety form.**
-   - Hopwave sends nothing to the developer or any server.
+   - SidePing sends nothing to the developer or any server.
    - Google's guidance treats end-to-end encrypted, user-to-user data as not
      "collected", so the likely answer is "No data collected or shared".
    - Check this against Google's current guidance, and mention that Google
@@ -107,7 +107,7 @@ Each new upload needs a higher `versionCode` in `app/build.gradle.kts`.
 
 **Licence**
 
-11. libsignal is AGPL-3.0, so the full Hopwave source code must be publicly
+11. libsignal is AGPL-3.0, so the full SidePing source code must be publicly
     available, for example on GitHub. Link to it from the listing or the app.
     Never publish `keystore.properties` or the `.jks` file.
 

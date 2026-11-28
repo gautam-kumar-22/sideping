@@ -11,11 +11,11 @@ plugins {
 }
 
 android {
-    namespace = "app.hopwave"
+    namespace = "app.sideping"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.hopwave"
+        applicationId = "app.sideping"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

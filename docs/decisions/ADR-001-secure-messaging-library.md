@@ -5,7 +5,7 @@
 
 ## Decision
 
-Hopwave uses **libsignal** (`org.signal:libsignal-android`, Rust core with
+SidePing uses **libsignal** (`org.signal:libsignal-android`, Rust core with
 Java/Kotlin bindings) for identity keys, session establishment (PQXDH),
 message encryption (Double Ratchet) and, later, group messaging (Sender Keys).
 
@@ -18,16 +18,16 @@ libsignal is pre-1.0 and its API changes between minor versions.
 
 * The most heavily reviewed and deployed secure-messaging protocol implementation.
 * Gives forward secrecy, post-compromise security and post-quantum session
-  setup without Hopwave designing a protocol.
+  setup without SidePing designing a protocol.
 * Native Android support (minSdk 23; we use 26).
 
 ## Consequences
 
 ### Licence — AGPL-3.0
 
-libsignal is licensed **AGPL-3.0-only**. Distributing Hopwave with it means:
+libsignal is licensed **AGPL-3.0-only**. Distributing SidePing with it means:
 
-* Hopwave as distributed must be licensed under AGPL-3.0 (or a compatible
+* SidePing as distributed must be licensed under AGPL-3.0 (or a compatible
   licence), and the **complete corresponding source** must be offered to every
   user who receives the app (e.g. a public repository linked from the app and
   store listing).
@@ -57,14 +57,14 @@ libsignal is licensed **AGPL-3.0-only**. Distributing Hopwave with it means:
   pair is encrypted with a non-exportable AES-256-GCM key-encryption key in
   Android Keystore and stored in `noBackupFilesDir` (SECURITY.md §3).
 * **Offline session setup:** libsignal assumes a server distributes prekey
-  bundles. In Hopwave, peers exchange bundles (identity key, signed prekey,
+  bundles. In SidePing, peers exchange bundles (identity key, signed prekey,
   Kyber prekey, optional one-time prekey) directly when they connect, and the
   user confirms identity with a safety number / QR code. **This adaptation must
   be reviewed by a cryptography specialist before release** — notably prekey
   rotation and exhaustion, and replay of bundles by a nearby attacker.
 * **Contact verification** uses libsignal's `NumericFingerprintGenerator`
   (safety numbers and scannable QR fingerprints) rather than a home-grown scheme.
-* **Store interfaces:** Hopwave implements libsignal's `SignalProtocolStore`
+* **Store interfaces:** SidePing implements libsignal's `SignalProtocolStore`
   (identity, prekey, signed prekey, Kyber prekey, session, sender key) on top of
   Room, with secrets encrypted at rest (Stage 3).
 

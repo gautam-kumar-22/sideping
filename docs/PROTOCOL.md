@@ -1,4 +1,4 @@
-# Hopwave Wire Protocol — v1 (Stage 2: connection + authentication)
+# SidePing Wire Protocol — v1 (Stage 2: connection + authentication)
 
 > **Review status:** design composed from libsignal primitives by the
 > development team. It has **not** been reviewed by a cryptography specialist.
@@ -15,7 +15,7 @@ Nearby Connections (BYTES payloads, ≤ 32 KiB)
        └─ Envelope   — libsignal SignalMessage carrying an AppMessage (Stage 3)
 ```
 
-Schema: `app/src/main/proto/hopwave/v1/wire.proto`.
+Schema: `app/src/main/proto/sideping/v1/wire.proto`.
 
 ## 2. Transport-level privacy
 
@@ -34,7 +34,7 @@ Schema: `app/src/main/proto/hopwave/v1/wire.proto`.
   directly connected contact in `AppMessage.presence`. That message is
   end-to-end encrypted and never relayed.
 * While looking for phones it advertises
-  `tag = HMAC-SHA256(secret, "Hopwave/presence/v1" ‖ epoch_be64)[:8]`,
+  `tag = HMAC-SHA256(secret, "SidePing/presence/v1" ‖ epoch_be64)[:8]`,
   where `epoch = floor(unix_ms / 900 000)`.
 * A phone holding a contact's secret matches a sighted tag against that
   contact's tags for epochs e−1, e and e+1, which tolerates clock skew. A
@@ -71,7 +71,7 @@ Schema: `app/src/main/proto/hopwave/v1/wire.proto`.
 * Without the secret, a tag can't be linked across epochs. Contacts, and
   anyone a contact leaks the secret to, can recognise the phone for as long
   as it advertises (T24).
-* Service id: `app.hopwave.v1`; strategy `P2P_CLUSTER`.
+* Service id: `app.sideping.v1`; strategy `P2P_CLUSTER`.
 
 ## 3. Connection acceptance
 
@@ -110,7 +110,7 @@ both: commit session + identity, mark peer AUTHENTICATED
 ```
 
 `T` (transcript hash) =
-`SHA-256("Hopwave/handshake/v1" ‖ u32(len(H_I)) ‖ H_I ‖ u32(len(H_R)) ‖ H_R)`
+`SHA-256("SidePing/handshake/v1" ‖ u32(len(H_I)) ‖ H_I ‖ u32(len(H_R)) ‖ H_R)`
 where `H_I`, `H_R` are the exact serialized Hello frames of the initiator and
 responder.
 
@@ -128,7 +128,7 @@ responder.
 ### Staged state
 
 libsignal writes session and identity state while processing/decrypting.
-Hopwave runs the handshake against a **staged store**: session and identity
+SidePing runs the handshake against a **staged store**: session and identity
 writes go to an in-memory overlay and are committed to the database only after
 `T` verifies. A replayed or forged handshake therefore cannot overwrite an
 existing session. The "Kyber prekey used with base key" record is written
@@ -166,7 +166,7 @@ through immediately, so libsignal rejects a replayed `PreKeySignalMessage`
 
 ## 5. Identity, contacts and trust
 
-* A peer's Hopwave identity **is** its libsignal identity key. Its fingerprint
+* A peer's SidePing identity **is** its libsignal identity key. Its fingerprint
   (SHA-256 of the serialized key) is its contact id; the libsignal address is
   `(fingerprint, deviceId = 1)`.
 * Usernames arrive inside `AuthPayload`, are validated with the same rules as
@@ -265,7 +265,7 @@ removal and could still be sent copies by members whose update is late
 
 ### SOS (Stage 6c)
 
-Scope (spec §11): alerts among Hopwave **contacts** only — not an
+Scope (spec §11): alerts among SidePing **contacts** only — not an
 emergency-services integration, and the UI says so before and during sending.
 
 * `SosAlert { alert_id, sent_at, note ≤ 200, optional latitude/longitude/
@@ -301,7 +301,7 @@ reconnects to contacts already in range.
   and it can be stopped any time.
 * `AppMessage.location` (LocationShare) is end-to-end encrypted per contact,
   like all messages.
-* While Hopwave is open, a fresh fix goes every 2 min to recipients that
+* While SidePing is open, a fresh fix goes every 2 min to recipients that
   are directly connected. A recipient who connects later gets the latest
   one. The first update and the stop message are also relayed.
 * No fixes are taken in the background: there is no background location
@@ -318,7 +318,7 @@ reconnects to contacts already in range.
 ### Location tab (6f: GPS only, no map images)
 
 * The 6e OpenStreetMap map was removed with osmdroid and the INTERNET
-  permission: Hopwave makes no internet requests at all.
+  permission: SidePing makes no internet requests at all.
 * The tab shows a radar with this phone in the middle, scaled to the
   farthest pin (50 m, 100 m, 200 m, 500 m, 1 km, …). It turns with the
   rotation-vector sensor when the phone has one, otherwise north is up.
@@ -327,12 +327,12 @@ reconnects to contacts already in range.
 * This phone's own GPS fix is refreshed every 30 s only while the tab is on
   screen, and is shown only here; it is sent only within a share the user
   started. *Open in map app* hands coordinates to another app at the user's
-  request; that app's network use is outside Hopwave.
+  request; that app's network use is outside SidePing.
 
 ## 8. Relay and store-and-forward (Stage 4)
 
 Lets a message reach a **contact you have met before** (so a libsignal
-session exists) through other Hopwave phones that have opted in to relaying.
+session exists) through other SidePing phones that have opted in to relaying.
 
 ### Packet
 
@@ -343,7 +343,7 @@ Relays see the outer fields only:
 | Field | Purpose |
 |---|---|
 | `packet_id` | 16 random bytes; deduplication across relays |
-| `destination` | routing id = first 16 bytes of `SHA-256("Hopwave/route/v1" ‖ fingerprint)` |
+| `destination` | routing id = first 16 bytes of `SHA-256("SidePing/route/v1" ‖ fingerprint)` |
 | `expires_at` | absolute ms; default now + 48 h, relays clamp to ≤ 72 h from their clock |
 | `hop_count`, `hop_limit` | default limit 3, max 5 |
 | `ciphertext` | libsignal `SignalMessage` from sender to recipient (≤ 20 KiB) |

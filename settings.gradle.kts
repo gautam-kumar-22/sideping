@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Hopwave"
+rootProject.name = "SidePing"
 include(":app")
